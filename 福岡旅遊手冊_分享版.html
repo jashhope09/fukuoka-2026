@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>2026 福岡親子旅行 ♡</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#fff7fa;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans GB','Microsoft JhengHei',sans-serif}
+
+/* ── STATUS BAR ── */
+.status-bar{
+  height:env(safe-area-inset-top,0px);
+  min-height:0;
+  background:#ffd6e0;
+}
+
+/* ── HEADER ── */
+.app-header{
+  position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:100;
+  background:rgba(255,245,250,0.97);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid #ffd6e044;
+}
+.nav-title{font-size:16px;font-weight:800;color:#c75b7a;text-align:center;padding:12px 16px 4px;letter-spacing:0.3px}
+.nav-sub{font-size:11px;color:#d4a0b0;text-align:center;padding-bottom:8px}
+
+/* ── TABS ── */
+.tabs-wrap{
+  display:flex;gap:6px;padding:8px 12px 10px;
+  overflow-x:auto;scrollbar-width:none;
+  background:#fff5f8;
+  border-bottom:1px solid #ffd6e055;
+}
+.tabs-wrap::-webkit-scrollbar{display:none}
+.tab{
+  flex-shrink:0;padding:5px 14px;border-radius:20px;
+  font-size:12px;font-weight:700;cursor:pointer;
+  border:1.5px solid #ffd6e0;
+  color:#b07090;background:#fff0f5;
+  transition:all 0.18s ease;
+  white-space:nowrap;
+  -webkit-user-select:none;user-select:none;
+}
+.tab.active{color:#fff;border-color:var(--tab-color,#c75b7a);background:var(--tab-color,#c75b7a)}
+
+/* ── SCREEN ── */
+.screen{
+  position:fixed;
+  top:calc(env(safe-area-inset-top,0px) + 88px);
+  bottom:env(safe-area-inset-bottom,0px);
+  left:0;right:0;
+  overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  scroll-behavior:smooth;
+  background:#fff7fa;
+}
+.screen::-webkit-scrollbar{display:none}
+
+/* ── PAGES ── */
+.page{display:none;flex-direction:column;min-height:100%}
+.page.active{display:flex}
+
+/* ── COVER ── */
+.cover{
+  min-height:100%;
+  background:linear-gradient(160deg,#fff0f5 0%,#f5f0ff 50%,#f0f8ff 100%);
+  display:flex;flex-direction:column;align-items:center;
+  padding-bottom:32px;
+}
+.cover-strip{
+  width:100%;padding:12px 0;
+  display:flex;justify-content:center;gap:14px;
+  background:#ffd6e0;font-size:22px;
+}
+.cover-year{
+  font-size:13px;color:#c75b7a;font-weight:700;
+  letter-spacing:4px;margin:20px 0 4px;
+}
+.cover-main{
+  font-size:max(64px,18vw);font-weight:900;color:#c75b7a;
+  line-height:1;text-align:center;letter-spacing:-2px;
+}
+.cover-sub{
+  font-size:clamp(18px,5vw,22px);font-weight:800;color:#fff;
+  background:#8b5cf6;padding:9px 28px;border-radius:28px;
+  margin:10px 0 16px;letter-spacing:1px;
+}
+.cover-date{
+  background:#ffd6e0;color:#c75b7a;
+  padding:8px 22px;border-radius:22px;
+  font-size:14px;font-weight:700;margin-bottom:20px;
+}
+.cover-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:0 20px;margin-bottom:20px}
+.chip{padding:7px 16px;border-radius:18px;font-size:13px;font-weight:700}
+.sticker-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+  padding:0 28px;width:100%;max-width:360px;margin-bottom:16px;
+}
+.sticker{
+  aspect-ratio:1;border-radius:22px;background:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-size:32px;
+  box-shadow:0 3px 12px rgba(199,91,122,0.13);
+}
+.hearts{font-size:20px;color:#ffb6c1;letter-spacing:8px;margin-bottom:16px}
+.cover-footer{
+  width:100%;margin-top:auto;padding:12px 16px;
+  background:#ffd6e0;
+  font-size:11px;color:#c75b7a;font-weight:700;
+  text-align:center;letter-spacing:1.5px;
+}
+
+/* ── OVERVIEW ── */
+.ov-header{padding:20px 16px 14px;background:#fff5f8}
+.ov-title{font-size:20px;font-weight:800;color:#c75b7a;margin-bottom:4px}
+.ov-sub{font-size:12px;color:#d4a0b0;font-style:italic;margin-bottom:12px}
+.flight-row{display:flex;gap:8px}
+.flight-chip{flex:1;padding:8px 10px;border-radius:14px;font-size:12px;font-weight:700;text-align:center}
+.day-grid{
+  display:grid;grid-template-columns:repeat(7,1fr);
+  gap:4px;padding:14px 10px;
+}
+.dg-card{
+  border-radius:14px;padding:9px 4px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  cursor:pointer;transition:transform 0.15s;
+}
+.dg-card:active{transform:scale(0.95)}
+.dg-num{font-size:15px;font-weight:900;line-height:1}
+.dg-date{font-size:8px;font-weight:600;text-align:center;line-height:1.4;white-space:pre-line}
+.dg-icon{font-size:20px;margin:2px 0}
+.dg-labels{display:flex;flex-direction:column;gap:2px;width:100%}
+.dg-lbl{font-size:7.5px;font-weight:700;text-align:center;padding:2px 3px;border-radius:6px;line-height:1.3;word-break:keep-all}
+.info-grid{display:flex;flex-direction:column;gap:8px;padding:4px 14px 20px}
+.info-card{
+  border-radius:16px;padding:14px 16px;
+  display:flex;align-items:center;gap:12px;
+}
+.info-icon{font-size:24px;flex-shrink:0}
+.info-label{font-size:11px;font-weight:800;letter-spacing:0.4px;margin-bottom:2px}
+.info-val{font-size:13.5px;font-weight:600;color:#2c1a20}
+
+/* ── DAY PAGE ── */
+.hero{padding:22px 18px 16px;text-align:center}
+.hero-icon{font-size:56px;display:block;margin-bottom:10px;line-height:1}
+.hero-badge{display:inline-block;padding:4px 18px;border-radius:22px;font-size:13px;font-weight:800;margin-bottom:9px}
+.hero-theme{font-size:19px;font-weight:800;color:#2c1a20;line-height:1.35}
+.hero-date{font-size:13px;margin-top:5px;font-weight:600}
+
+.section{padding:0 16px 18px}
+.sec-head{
+  display:flex;align-items:center;gap:7px;
+  font-size:11px;font-weight:800;letter-spacing:1px;
+  text-transform:uppercase;
+  margin-bottom:12px;padding-bottom:8px;
+  border-bottom:2px dashed var(--sec-border,#ffd6e0);
+}
+.sec-head svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none;flex-shrink:0}
+
+/* timeline */
+.tl{display:flex;flex-direction:column}
+.tl-row{display:flex;gap:10px}
+.tl-left{flex-shrink:0;width:58px;display:flex;flex-direction:column;align-items:center}
+.tl-badge{
+  padding:4px 0;width:58px;text-align:center;
+  border-radius:14px;font-size:10.5px;font-weight:800;line-height:1.5;
+}
+.tl-line-wrap{flex:1;display:flex;justify-content:center;padding-top:3px}
+.tl-line{width:2px;background:var(--tl-line,#ffd6e0)}
+.tl-right{flex:1;padding-bottom:18px}
+.tl-dot-row{display:flex;gap:8px;align-items:flex-start}
+.tl-dot{width:9px;height:9px;border-radius:50%;border:2.5px solid var(--dot-color,#c75b7a);background:#fff;flex-shrink:0;margin-top:3px}
+.tl-text{font-size:14px;color:#2c1a20;line-height:1.45;font-weight:600}
+.tl-note{font-size:12px;margin-top:3px;font-weight:500}
+
+/* food */
+.food-list{display:flex;flex-direction:column;gap:9px}
+.food-card{border-radius:16px;padding:13px 15px;border:1.5px solid transparent}
+.food-label{font-size:10.5px;font-weight:800;letter-spacing:0.6px;text-transform:uppercase;margin-bottom:4px}
+.food-name{font-size:14.5px;font-weight:700;color:#2c1a20;line-height:1.4}
+.food-sub{font-size:12px;margin-top:3px;font-weight:500}
+
+/* tip */
+.tip-box{
+  margin:0 16px 24px;padding:14px 16px;
+  border-radius:16px;background:#fffde7;
+  border:1.5px solid #ffe082;
+  font-size:13px;color:#6d4c0a;line-height:1.6;
+}
+.tip-title{font-weight:800;margin-bottom:4px;font-size:12px;letter-spacing:0.5px;color:#f57f17}
+
+.pb-safe{height:max(24px,env(safe-area-inset-bottom,24px))}
+</style>
+</head>
+<body>
+
+<div class="status-bar"></div>
+
+<div class="app-header">
+  <div class="nav-title">2026 福岡親子旅行 ♡</div>
+  <div class="nav-sub">6/25（四）～ 7/1（三）· 7天6夜</div>
+  <div class="tabs-wrap" id="tabs"></div>
+</div>
+
+<div class="screen" id="screen">
+  <div id="page-cover" class="page active"></div>
+  <div id="page-overview" class="page"></div>
+  <div id="page-d1" class="page"></div>
+  <div id="page-d2" class="page"></div>
+  <div id="page-d3" class="page"></div>
+  <div id="page-d4" class="page"></div>
+  <div id="page-d5" class="page"></div>
+  <div id="page-d6" class="page"></div>
+  <div id="page-d7" class="page"></div>
+</div>
+
+<script>
+const DAYS = [
+  {
+    id:'d1',label:'D1',date:'6/25（四）',icon:'✈️',
+    theme:'抵達福岡 · 初探城市',
+    accent:'#c75b7a',card:'#ffd6e0',light:'#fff0f5',textAc:'#7a1a3a',
+    schedule:[
+      {t:'14:00',a:'機場出關，取租車',n:''},
+      {t:'15:00',a:'入住天神東急Stay飯店',n:''},
+      {t:'15:30',a:'① 櫛田神社 參拜',n:'步行17分'},
+      {t:'17:00',a:'② 福岡塔 夜景展望',n:'KLOOK · 大人¥204，小孩¥102'},
+      {t:'18:30',a:'③ 百道海濱公園 散步',n:''},
+    ],
+    food:[
+      {lbl:'午餐',name:'宇どんヤかまわん',sub:'烏龍麵 · 走路1分',bg:'#fff0f5',ac:'#c75b7a'},
+      {lbl:'晚餐',name:'一蘭拉麵 總本店',sub:'博多豚骨 · 飯店開車3分',bg:'#ffd6e0',ac:'#993556'},
+    ],
+    tip:'💡 努努雞（博多站1樓）可帶回當伴手禮！推薦冷凍帶回。'
+  },
+  {
+    id:'d2',label:'D2',date:'6/26（五）',icon:'♨️',
+    theme:'由布院一日遊 · 溫泉鄉漫步',
+    accent:'#8b5cf6',card:'#e8d5f5',light:'#f5f0ff',textAc:'#4c2880',
+    schedule:[
+      {t:'08:30',a:'飯店出發',n:'車程約1hr 34min'},
+      {t:'10:30',a:'① 湯之坪街道 逛街',n:'伴手禮採購'},
+      {t:'11:30',a:'② 金鱗湖 散步',n:'晨霧夢幻必拍'},
+      {t:'13:30',a:'③ 湯布院童話花卉村',n:''},
+      {t:'15:00',a:'④ 佛山寺',n:'（可不去）'},
+      {t:'15:30',a:'⑤ 彩色玻璃美術館',n:'¥500~1,000'},
+    ],
+    food:[
+      {lbl:'早餐',name:'藍瓶咖啡 + 可頌',sub:'飯店附近',bg:'#f5f0ff',ac:'#8b5cf6'},
+      {lbl:'午餐',name:'由布釜飯 心',sub:'湯布院站前店 · 建議訂位',bg:'#e8d5f5',ac:'#6d3fc7'},
+      {lbl:'甜點',name:'B SPEAK 蛋糕捲',sub:'超人氣！早排早買',bg:'#f3e8ff',ac:'#7c3aed'},
+      {lbl:'晚餐',name:'博多シーフード うお田',sub:'天神中央公園旁 · 17:00-22:00',bg:'#ede9fe',ac:'#5b21b6'},
+    ],
+    tip:'💡 推薦甜點：YURARI、花麹菊家布丁銅鑼燒。由布院甜點人氣高，建議一到就先排隊！'
+  },
+  {
+    id:'d3',label:'D3',date:'6/27（六）',icon:'⛩️',
+    theme:'太宰府天滿宮 · Outlet購物',
+    accent:'#e53935',card:'#ffcdd2',light:'#fff5f5',textAc:'#7a1a1a',
+    schedule:[
+      {t:'09:00',a:'飯店出發',n:'車程約30min'},
+      {t:'09:30',a:'① 太宰府天滿宮',n:'~12:00 · 學問之神'},
+      {t:'12:00',a:'② 竃門神社',n:'鬼滅之刃場景（可不去）'},
+      {t:'13:00',a:'③ 鳥栖 Premium Outlets',n:'~19:00 · 200+品牌'},
+      {t:'20:00',a:'返回飯店',n:'車程約45min'},
+    ],
+    food:[
+      {lbl:'早餐',name:'full full 明太子麵包',sub:'天神店',bg:'#fff5f5',ac:'#e53935'},
+      {lbl:'午餐',name:'梅枝餅 かさの家 / 安武',sub:'太宰府名物必吃',bg:'#ffcdd2',ac:'#c62828'},
+      {lbl:'晚餐',name:'餃子のたっちゃん',sub:'中洲川端店 · 11:30~24:00 可預約',bg:'#ffebee',ac:'#b71c1c'},
+    ],
+    tip:'💡 太宰府名物：梅子汽水、明太子系列、梅枝餅（邊走邊吃）。鳥栖Outlet建議準備好購物清單！'
+  },
+  {
+    id:'d4',label:'D4',date:'6/28（日）',icon:'🏰',
+    theme:'豪斯登堡 · 燈光秀之夜',
+    accent:'#1565c0',card:'#bbdefb',light:'#f0f8ff',textAc:'#0d2a5a',
+    schedule:[
+      {t:'09:00',a:'飯店出發',n:'車程約1.5hr'},
+      {t:'10:40',a:'① 豪斯登堡入場',n:'★門票已購 · 10:40~21:00'},
+      {t:'18:00',a:'② 燈光秀開始',n:'★全球最大燈光節！必看'},
+      {t:'21:00',a:'結束返回飯店',n:'車程約1.5hr'},
+    ],
+    food:[
+      {lbl:'午/晚餐',name:'豪斯登堡內餐廳',sub:'自理，園內選擇豐富',bg:'#f0f8ff',ac:'#1565c0'},
+    ],
+    tip:'⭐ 必體驗：冒險樂園、洪水來襲冒險館、光影幻想城。燈光秀18:00後最精彩，建議留到最後！'
+  },
+  {
+    id:'d5',label:'D5',date:'6/29（一）',icon:'✨',
+    theme:'teamLab森林 · 博多商店街',
+    accent:'#e67e22',card:'#ffe0b2',light:'#fff8f0',textAc:'#7a3a0a',
+    schedule:[
+      {t:'08:30',a:'bills 水上公園店 早午餐',n:'★建議預約 · 飯店走路6分'},
+      {t:'10:00',a:'① teamLab Forest 福岡',n:'KLOOK · 大人¥489 / 小孩¥204'},
+      {t:'13:00',a:'② 敘敘苑 燒肉午餐',n:'13人4桌 · 訂位11:00 · Mr CHENG'},
+      {t:'15:00',a:'③ 博多川端通商店街',n:'傳統老街'},
+      {t:'16:30',a:'④ 博多運河城',n:'運動用品・HMV'},
+    ],
+    food:[
+      {lbl:'早餐',name:'bills 水上公園店',sub:'楓糖奶油鬆餅 · 培根蛋漢堡 · 8:30開門',bg:'#fff8f0',ac:'#e67e22'},
+      {lbl:'午餐',name:'敘敘苑燒肉 Jojoen',sub:'天神岩田屋7F · 訂位11:00，保留15分',bg:'#ffe0b2',ac:'#d84315'},
+      {lbl:'晚餐',name:'博多牛まぶし 武藏',sub:'和牛蓋飯 · 博多站筑紫口 · 建議訂位',bg:'#fff3e0',ac:'#bf360c'},
+    ],
+    tip:'💡 teamLab建議購買KLOOK票省錢。敘敘苑已訂位11:00，13人4桌，抵達請報Mr CHENG。'
+  },
+  {
+    id:'d6',label:'D6',date:'6/30（二）',icon:'🐠',
+    theme:'海之中道水族館 · LaLaport',
+    accent:'#2e7d32',card:'#c8e6c9',light:'#f0fff5',textAc:'#1a4a1a',
+    schedule:[
+      {t:'09:00',a:'飯店出發',n:'車程約31min'},
+      {t:'09:30',a:'① 海洋世界海之中道水族館',n:'★門票已購 · Marine World'},
+      {t:'13:00',a:'② 福岡 LaLaport + 鋼彈',n:'18m巨大鋼彈拍照 · 車程30min'},
+      {t:'16:00',a:'③ 天神地下街・百貨公司',n:'590m地下街掃貨'},
+      {t:'19:00',a:'④ 大東園燒肉',n:'16人 · 已訂位 · JAY CHENG'},
+    ],
+    food:[
+      {lbl:'早餐',name:'飯店早餐',sub:'加購',bg:'#f0fff5',ac:'#2e7d32'},
+      {lbl:'午餐',name:'LaLaport 美食廣場',sub:'隨便吃，選擇多',bg:'#c8e6c9',ac:'#1b5e20'},
+      {lbl:'晚餐',name:'大東園燒肉',sub:'訂位19:00 · +852-65988141 · JAY CHENG · 16:00~22:30',bg:'#e8f5e9',ac:'#33691e'},
+    ],
+    tip:'💡 水族館票價：成人¥507，兒童¥243，幼兒¥142，長者¥447。大東園訂位電話：+852-65988141。'
+  },
+  {
+    id:'d7',label:'D7',date:'7/1（三）',icon:'🛍️',
+    theme:'最後採購 · 返台 🏠',
+    accent:'#f9a825',card:'#fff9c4',light:'#fffbf0',textAc:'#5a4a0a',
+    schedule:[
+      {t:'09:00',a:'① 天神逛街最後採購',n:''},
+      {t:'10:30',a:'② 博多站 AMU PLAZA',n:'伴手禮區掃貨'},
+      {t:'12:00',a:'前往福岡機場・還車',n:''},
+      {t:'14:15',a:'★ 星宇航空起飛返台',n:'JX827 · 桃園 15:45抵達'},
+      {t:'15:45',a:'抵達桃園機場',n:'旅程圓滿結束 ♡'},
+    ],
+    food:[
+      {lbl:'早餐',name:'飯店早餐',sub:'加購',bg:'#fffbf0',ac:'#f9a825'},
+    ],
+    tip:'🎁 最後採購清單：努努雞（冷凍）・明太子・鈴懸和菓子・博多通りもん・ひよ子・辛子明太子ふくや'
+  },
+];
+
+const OV = [
+  {n:'D1',dt:'6/25\n四',ic:'✈️',ls:['抵達','福岡塔','神社'],bg:'#ffd6e0',ac:'#c75b7a'},
+  {n:'D2',dt:'6/26\n五',ic:'♨️',ls:['由布院','金鱗湖','溫泉'],bg:'#e8d5f5',ac:'#8b5cf6'},
+  {n:'D3',dt:'6/27\n六',ic:'⛩️',ls:['太宰府','天滿宮','Outlet'],bg:'#ffcdd2',ac:'#e53935'},
+  {n:'D4',dt:'6/28\n日',ic:'🏰',ls:['豪斯登堡','燈光秀'],bg:'#bbdefb',ac:'#1565c0'},
+  {n:'D5',dt:'6/29\n一',ic:'✨',ls:['teamLab','燒肉','川端通'],bg:'#ffe0b2',ac:'#e67e22'},
+  {n:'D6',dt:'6/30\n二',ic:'🐠',ls:['水族館','LaLaport','天神'],bg:'#c8e6c9',ac:'#2e7d32'},
+  {n:'D7',dt:'7/1\n三',ic:'🛍️',ls:['採購','返台'],bg:'#fff9c4',ac:'#f9a825'},
+];
+
+// ── SVG ICONS ──
+const SVG = {
+  clock:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+  fork:`<svg viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3z"/></svg>`,
+  info:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`,
+};
+
+// ── BUILD COVER ──
+document.getElementById('page-cover').innerHTML = `
+<div class="cover">
+  <div class="cover-strip">
+    <span>⛩️</span><span>🍜</span><span>🚗</span><span>🌊</span><span>🏰</span><span>✨</span><span>🐠</span>
+  </div>
+  <div class="cover-year">2 0 2 6</div>
+  <div class="cover-main">福岡</div>
+  <div class="cover-sub">親子旅行 ♡</div>
+  <div class="cover-date">📅 6/25（四）～ 7/1（三）· 7天6夜</div>
+  <div class="cover-chips">
+    <span class="chip" style="background:#c9e8ff;color:#185fa5">✈️ 星宇航空</span>
+    <span class="chip" style="background:#c8f0e4;color:#0f6e56">🚗 7天自駕</span>
+    <span class="chip" style="background:#e8d5f5;color:#534ab7">🏨 天神東急Stay</span>
+  </div>
+  <div class="sticker-grid">
+    <div class="sticker">⛩️</div><div class="sticker">🗼</div><div class="sticker">🍜</div>
+    <div class="sticker">🏰</div><div class="sticker">✨</div><div class="sticker">🐠</div>
+    <div class="sticker">🌸</div><div class="sticker">🛍️</div><div class="sticker">♨️</div>
+  </div>
+  <div class="hearts">♡ ♡ ♡ ♡ ♡</div>
+  <div class="cover-footer">FUKUOKA FAMILY ADVENTURE 2026 ♡ Made with Love</div>
+</div>`;
+
+// ── BUILD OVERVIEW ──
+document.getElementById('page-overview').innerHTML = `
+<div class="ov-header">
+  <div class="ov-title">🗓️ 行程總覽</div>
+  <div class="ov-sub">ITINERARY OVERVIEW · 7 Days 6 Nights ♡</div>
+  <div class="flight-row">
+    <div class="flight-chip" style="background:#c9e8ff;color:#185fa5">✈️ 去：09:35→13:05</div>
+    <div class="flight-chip" style="background:#ffd6e0;color:#c75b7a">✈️ 回：14:15→15:45</div>
+  </div>
+</div>
+<div class="day-grid">
+  ${OV.map(d=>`
+    <div class="dg-card" style="background:${d.bg}" onclick="goTo('${d.n.toLowerCase()}')">
+      <div class="dg-num" style="color:${d.ac}">${d.n}</div>
+      <div class="dg-date" style="color:${d.ac}">${d.dt}</div>
+      <div class="dg-icon">${d.ic}</div>
+      <div class="dg-labels">
+        ${d.ls.map(l=>`<div class="dg-lbl" style="background:${d.ac}22;color:${d.ac}">${l}</div>`).join('')}
+      </div>
+    </div>`).join('')}
+</div>
+<div class="info-grid">
+  <div class="info-card" style="background:#ffd6e0">
+    <span class="info-icon">🏨</span>
+    <div><div class="info-label" style="color:#993556">住宿</div><div class="info-val">天神東急Stay · 全程6晚</div></div>
+  </div>
+  <div class="info-card" style="background:#c9e8ff">
+    <span class="info-icon">🚗</span>
+    <div><div class="info-label" style="color:#185fa5">租車</div><div class="info-val">7天自駕 ¥68,200 + 過路費約¥20,000</div></div>
+  </div>
+  <div class="info-card" style="background:#e8d5f5">
+    <span class="info-icon">🎫</span>
+    <div><div class="info-label" style="color:#534ab7">已購票券</div><div class="info-val">豪斯登堡¥1,547/人・水族館・teamLab</div></div>
+  </div>
+  <div class="info-card" style="background:#c8e6c9">
+    <span class="info-icon">📞</span>
+    <div><div class="info-label" style="color:#2e7d32">大東園訂位</div><div class="info-val">+852-65988141 · JAY CHENG · 19:00</div></div>
+  </div>
+  <div class="info-card" style="background:#fff9c4">
+    <span class="info-icon">🥩</span>
+    <div><div class="info-label" style="color:#f9a825">敘敘苑訂位</div><div class="info-val">11:00 · 13人4桌 · Mr CHENG · 保留15分</div></div>
+  </div>
+</div>
+<div class="pb-safe"></div>`;
+
+// ── BUILD DAY PAGES ──
+DAYS.forEach(d=>{
+  const el = document.getElementById('page-'+d.id);
+  el.style.background = d.light;
+  el.innerHTML = `
+  <div class="hero" style="background:${d.card}22">
+    <span class="hero-icon">${d.icon}</span>
+    <span class="hero-badge" style="background:${d.accent};color:#fff">${d.label} · ${d.date}</span>
+    <div class="hero-theme">${d.theme}</div>
+  </div>
+
+  <div class="section" style="padding-top:18px">
+    <div class="sec-head" style="color:${d.accent};--sec-border:${d.card}">
+      ${SVG.clock} 行程時間軸
+    </div>
+    <div class="tl" style="--dot-color:${d.accent};--tl-line:${d.card}">
+      ${d.schedule.map((s,i)=>`
+        <div class="tl-row">
+          <div class="tl-left">
+            <div class="tl-badge" style="background:${i===0?d.accent:d.card};color:${i===0?'#fff':d.textAc}">${s.t}</div>
+            ${i<d.schedule.length-1?`<div class="tl-line-wrap"><div class="tl-line" style="min-height:22px"></div></div>`:''}
+          </div>
+          <div class="tl-right">
+            <div class="tl-dot-row">
+              <div class="tl-dot"></div>
+              <div>
+                <div class="tl-text">${s.a}</div>
+                ${s.n?`<div class="tl-note" style="color:${d.accent}">${s.n}</div>`:''}
+              </div>
+            </div>
+          </div>
+        </div>`).join('')}
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-head" style="color:${d.accent};--sec-border:${d.card}">
+      ${SVG.fork} 美食安排
+    </div>
+    <div class="food-list">
+      ${d.food.map(f=>`
+        <div class="food-card" style="background:${f.bg};border-color:${f.ac}22">
+          <div class="food-label" style="color:${f.ac}">${f.lbl}</div>
+          <div class="food-name">${f.name}</div>
+          <div class="food-sub" style="color:${f.ac}">${f.sub}</div>
+        </div>`).join('')}
+    </div>
+  </div>
+
+  <div class="tip-box">
+    <div class="tip-title">💡 小提醒</div>
+    ${d.tip}
+  </div>
+  <div class="pb-safe"></div>`;
+});
+
+// ── TABS ──
+const tabDefs = [
+  {key:'cover',label:'封面',color:'#c75b7a'},
+  {key:'overview',label:'總覽',color:'#c75b7a'},
+  ...DAYS.map(d=>({key:d.id,label:d.label,color:d.accent}))
+];
+
+const tabsEl = document.getElementById('tabs');
+tabDefs.forEach(t=>{
+  const el = document.createElement('div');
+  el.className = 'tab' + (t.key==='cover'?' active':'');
+  el.textContent = t.label;
+  el.dataset.key = t.key;
+  el.dataset.color = t.color;
+  if(t.key==='cover') el.style.cssText=`background:${t.color};border-color:${t.color};color:#fff`;
+  el.addEventListener('click',()=>goTo(t.key));
+  tabsEl.appendChild(el);
+});
+
+function goTo(key){
+  // normalise key
+  const normKey = key.toLowerCase();
+  // find matching tab def
+  const tabDef = tabDefs.find(t=>t.key===normKey||t.label.toLowerCase()===normKey);
+  if(!tabDef) return;
+
+  document.querySelectorAll('.tab').forEach(t=>{
+    t.classList.remove('active');
+    t.style.background=''; t.style.borderColor=''; t.style.color='';
+  });
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+
+  const activeTab = document.querySelector(`[data-key="${tabDef.key}"]`);
+  if(activeTab){
+    activeTab.classList.add('active');
+    activeTab.style.cssText=`background:${tabDef.color};border-color:${tabDef.color};color:#fff`;
+    activeTab.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+  }
+  const page = document.getElementById('page-'+tabDef.key);
+  if(page) page.classList.add('active');
+  document.getElementById('screen').scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
